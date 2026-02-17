@@ -3,74 +3,32 @@
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
 <?import javafx.scene.shape.*?>
-<?import javafx.scene.text.*?>
-<?import javafx.geometry.Insets?>
 
 <BorderPane prefHeight="450" prefWidth="650" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.lab2.GameController">
 
     <!-- Левая часть - игровое поле -->
     <left>
         <Pane fx:id="gamePane" prefWidth="400" prefHeight="400"
-              style="-fx-background-color: lightgray; -fx-border-color: black;"
-              BorderPane.alignment="CENTER">
-
-            <!-- Шарик с обработчиками событий -->
-            <Circle fx:id="ball" radius="30" fill="red"
-                    onMouseClicked="#handleMouseClick"/>
+              style="-fx-background-color: lightgray; -fx-border-color: black;">
+            <!-- Шарик -->
+            <Circle fx:id="ball" radius="30" fill="red" onMouseClicked="#handleMouseClick"/>
         </Pane>
     </left>
 
-    <!-- Правая часть - информация и управление -->
+    <!-- Правая часть - информация -->
     <right>
-        <VBox alignment="TOP_CENTER" spacing="20" prefWidth="200"
-              BorderPane.alignment="CENTER" style="-fx-padding: 20;">
+        <VBox spacing="15" alignment="TOP_CENTER" prefWidth="200"
+              style="-fx-padding: 20; -fx-background-color: #f0f0f0;">
 
-            <!-- Заголовок -->
-            <Label text="CATCH THE BALL" style="-fx-font-size: 18px; -fx-font-weight: bold;" textFill="#333333"/>
+            <Label text="СЧЕТ" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
+            <Label fx:id="scoreLabel" text="0" style="-fx-font-size: 28px; -fx-font-weight: bold;" textFill="blue"/>
 
-            <!-- Счет -->
-            <Label fx:id="scoreLabel" alignment="CENTER"
-                   style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-padding: 10;"
-                   text="Счет: 0" textFill="#0037ff">
-                <font>
-                    <Font size="16.0" />
-                </font>
-            </Label>
+            <Separator prefWidth="150"/>
 
-            <!-- Статус игры (пауза/активна) -->
-            <Label fx:id="statusLabel" text="Игра активна"
-                   textFill="green" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+            <Label fx:id="statusLabel" text="ИГРА АКТИВНА" textFill="green" style="-fx-font-size: 12px;"/>
 
-            <!-- Разделитель -->
-            <Separator prefWidth="150" />
-
-            <!-- Инструкция -->
-            <VBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 10;">
-                <Label text="🎮 Управление:" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
-                <Label text="• Клик по шарику - +1 очко" style="-fx-font-size: 12px;"/>
-                <Label text="• Двойной клик по шарику - пауза" style="-fx-font-size: 12px;"/>
-                <Label text="• Мышь приближается - шарик убегает" style="-fx-font-size: 12px;"/>
-            </VBox>
-
-            <!-- Кнопка сброса -->
-            <Button text="Новая игра" prefWidth="120" onAction="#handleNewGame"
-                    style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold;"/>
-
-            <!-- Дополнительная информация о скорости (для индивидуального задания) -->
-            <Label fx:id="speedLabel" text="Скорость: 3.0" textFill="#555555"
-                   style="-fx-font-size: 12px;" visible="false" managed="false"/>
+            <Button text="Новая игра" prefWidth="120" onAction="#handleNewGame"/>
         </VBox>
     </right>
-
-    <!-- Нижняя панель -->
-    <bottom>
-        <Label text="Лабораторная работа 2: Обработка событий"
-               style="-fx-font-size: 11px; -fx-text-fill: gray;"
-               BorderPane.alignment="CENTER">
-            <BorderPane.margin>
-                <Insets bottom="5"/>
-            </BorderPane.margin>
-        </Label>
-    </bottom>
 
 </BorderPane>
