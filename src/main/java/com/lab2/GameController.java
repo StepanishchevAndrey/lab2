@@ -15,124 +15,96 @@ public class GameController {
     @FXML private Label scoreLabel;
     @FXML private Label statusLabel;
 
-    private double ballX = 200;
-    private double ballY = 200;
-    private double dx = 1.5;
-    private double dy = 1.5;
-    private int score = 0;
-    private boolean gameActive = true;
-
+    private GameModel model;
     private AnimationTimer timer;
 
     @FXML
     public void initialize() {
-        // Устанавливаем начальную позицию
-        ball.setCenterX(ballX);
-        ball.setCenterY(ballY);
+        model = new GameModel();
 
-        // СОБЫТИЕ 1: Обработка кликов мыши на шарике
-        ball.setOnMouseClicked(this::handleBallClick);
+        // ПРИВЯЗКИ (BINDINGS)
+        ball.centerXProperty().bind(model.ballXProperty());
+        ball.centerYProperty().bind(model.ballYProperty());
+        ball.fillProperty().bind(model.ballColorProperty());
+        scoreLabel.textProperty().bind(model.scoreProperty().asString());
 
-        // СОБЫТИЕ 2: Обработка движения мыши по полю (для убегания)
+        // Привязка статуса
+        statusLabel.textProperty().bind(
+                javafx.beans.binding.Bindings.when(model.gameActiveProperty())
+                        .then("ИГРА АКТИВНА")
+                        .otherwise("ПАУЗА")
+        );
+
+        statusLabel.textFillProperty().bind(
+                javafx.beans.binding.Bindings.when(model.gameActiveProperty())
+                        .then(Color.GREEN)
+                        .otherwise(Color.RED)
+        );
+
+        // Установка размеров поля
+        model.setFieldSize(gamePane.getWidth(), gamePane.getHeight());
+
+        // Слушатели изменения размера
+        gamePane.widthProperty().addListener((obs, oldVal, newVal) -> {
+            model.setFieldSize(newVal.doubleValue(), gamePane.getHeight());
+        });
+
+        gamePane.heightProperty().addListener((obs, oldVal, newVal) -> {
+            model.setFieldSize(gamePane.getWidth(), newVal.doubleValue());
+        });
+
+        // СОБЫТИЕ 1: Движение мыши - убегание
         gamePane.setOnMouseMoved(this::handleMouseMove);
 
-        // Таймер для движения шарика
+        // СОБЫТИЯ 2 и 3: Клики по шарику
+        ball.setOnMouseClicked(this::handleBallClick);
+
+        // Таймер для анимации
         timer = new AnimationTimer() {
             @Override
             public void handle(long now) {
-                if (gameActive) {
-                    moveBall();
+                // ОБНОВЛЕНИЕ ТОЛЬКО ЕСЛИ ИГРА АКТИВНА
+                if (model.gameActiveProperty().get()) {
+                    model.updatePosition();
                 }
             }
         };
         timer.start();
     }
 
-    private void moveBall() {
-        // Движение
-        ballX += dx;
-        ballY += dy;
-
-        // Отскок от стен
-        if (ballX < 30 || ballX > gamePane.getWidth() - 30) {
-            dx *= -1;
-            ballX += dx;
-        }
-        if (ballY < 30 || ballY > gamePane.getHeight() - 30) {
-            dy *= -1;
-            ballY += dy;
-        }
-
-        ball.setCenterX(ballX);
-        ball.setCenterY(ballY);
-    }
-
-    // Обработка кликов по шарику
     private void handleBallClick(MouseEvent event) {
-        // СОБЫТИЕ 3: Двойной клик - пауза
+        // Проверяем, активна ли игра для кликов
+        boolean wasActive = model.gameActiveProperty().get();
+
+        // СОБЫТИЕ 2: Двойной клик - пауза
         if (event.getClickCount() == 2) {
-            gameActive = !gameActive;
-            if (gameActive) {
-                statusLabel.setText("ИГРА АКТИВНА");
-                statusLabel.setTextFill(Color.GREEN);
-            } else {
-                statusLabel.setText("ПАУЗА");
-                statusLabel.setTextFill(Color.RED);
+            model.togglePause();
+            System.out.println("Двойной клик: игра " + (model.gameActiveProperty().get() ? "возобновлена" : "на паузе"));
+        }
+        // СОБЫТИЕ 3: Одиночный клик - попадание (только если игра активна)
+        else if (event.getClickCount() == 1 && model.gameActiveProperty().get()) {
+            // Проверка расстояния
+            double dx = event.getX() - model.ballXProperty().get();
+            double dy = event.getY() - model.ballYProperty().get();
+            double distance = Math.sqrt(dx * dx + dy * dy);
+
+            if (distance <= model.getRadius()) {
+                model.hit();
+                System.out.println("Попадание! Счет: " + model.scoreProperty().get());
             }
         }
-        // Одиночный клик - попадание
-        else if (event.getClickCount() == 1 && gameActive) {
-            // Проверка попадания (уже по шарику кликнули, значит попали)
-            score++;
-            scoreLabel.setText(String.valueOf(score));
-
-            // Случайный цвет
-            int r = (int)(Math.random() * 256);
-            int g = (int)(Math.random() * 256);
-            int b = (int)(Math.random() * 256);
-            ball.setFill(Color.rgb(r, g, b));
-        }
     }
 
-    // Обработка движения мыши по полю
     private void handleMouseMove(MouseEvent event) {
-        if (!gameActive) return;
-
-        double mouseX = event.getX();
-        double mouseY = event.getY();
-
-        // Расстояние от мыши до шарика
-        double distance = Math.sqrt(
-                Math.pow(mouseX - ballX, 2) +
-                        Math.pow(mouseY - ballY, 2)
-        );
-
-        // Если мышь близко - убегаем
-        if (distance < 100) {
-            // Направление от мыши
-            double angle = Math.atan2(ballY - mouseY, ballX - mouseX);
-
-            // Устанавливаем скорость в направлении от мыши
-            dx = Math.cos(angle) * 2;
-            dy = Math.sin(angle) * 2;
+        // Убегание только если игра активна
+        if (model.gameActiveProperty().get()) {
+            model.avoidMouse(event.getX(), event.getY());
         }
     }
 
     @FXML
     private void handleNewGame() {
-        // Сброс игры
-        ballX = 200;
-        ballY = 200;
-        dx = 1.5;
-        dy = 1.5;
-        score = 0;
-        gameActive = true;
-
-        ball.setCenterX(ballX);
-        ball.setCenterY(ballY);
-        ball.setFill(Color.RED);
-        scoreLabel.setText("0");
-        statusLabel.setText("ИГРА АКТИВНА");
-        statusLabel.setTextFill(Color.GREEN);
+        model.reset(gamePane.getWidth(), gamePane.getHeight());
+        System.out.println("Новая игра");
     }
 }
