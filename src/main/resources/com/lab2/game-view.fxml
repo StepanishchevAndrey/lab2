@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+<?import javafx.scene.text.*?>
+
+<BorderPane prefHeight="400" prefWidth="600" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.lab2.GameController">
+   <left>
+        <Pane fx:id="gamePane" prefHeight="400" prefWidth="400" style="-fx-background-color: lightgray; -fx-border-color: black;" BorderPane.alignment="CENTER">
+            <Circle fx:id="ball" fill="red" onMouseClicked="#handleMouseClick" radius="30" />
+        </Pane>
+   </left>
+   <right>
+        <Label fx:id="scoreLabel" alignment="CENTER" style="-fx-font-size: 16; -fx-padding: 5;" text="Счет: 0" textFill="#0037ff" BorderPane.alignment="CENTER">
+         <font>
+            <Font size="13.0" />
+         </font>
+      </Label>
+   </right>
+
+</BorderPane>
