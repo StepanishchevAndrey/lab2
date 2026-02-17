@@ -7,13 +7,14 @@ public class GameModel {
     private final DoubleProperty ballY = new SimpleDoubleProperty();
     private final IntegerProperty score = new SimpleIntegerProperty(0);
     private final BooleanProperty gameActive = new SimpleBooleanProperty(true);
+    private final DoubleProperty speed = new SimpleDoubleProperty(3.0);
 
     // Скорость и направление
     private double dx = 3;
     private double dy = 3;
     private final double radius = 30;
 
-    // Границы игрового поля (левая панель 400x400)
+    // Границы игрового поля
     private double fieldWidth = 400;
     private double fieldHeight = 400;
 
@@ -21,6 +22,7 @@ public class GameModel {
         // Стартовая позиция - центр
         ballX.set(fieldWidth / 2);
         ballY.set(fieldHeight / 2);
+        speed.set(dx);
     }
 
     public void updateBallPosition() {
@@ -62,18 +64,41 @@ public class GameModel {
                 // Увеличиваем скорость в направлении от мыши
                 dx = avoidX / length * 5;
                 dy = avoidY / length * 5;
+                speed.set(dx);
             }
         }
     }
 
-    // Getters and setters
+    // Увеличение скорости (для индивидуального задания)
+    public void increaseSpeed() {
+        double factor = 1.1; // увеличение на 10%
+        dx *= factor;
+        dy *= factor;
+        speed.set(dx);
+    }
+
+    // Сброс игры
+    public void resetGame(double width, double height) {
+        setFieldSize(width, height);
+        ballX.set(fieldWidth / 2);
+        ballY.set(fieldHeight / 2);
+        score.set(0);
+        gameActive.set(true);
+        dx = 3;
+        dy = 3;
+        speed.set(dx);
+    }
+
+    // Getters and properties
     public DoubleProperty ballXProperty() { return ballX; }
     public DoubleProperty ballYProperty() { return ballY; }
     public IntegerProperty scoreProperty() { return score; }
     public BooleanProperty gameActiveProperty() { return gameActive; }
+    public DoubleProperty speedProperty() { return speed; }
 
     public void incrementScore() { score.set(score.get() + 1); }
     public double getRadius() { return radius; }
+    public int getScore() { return score.get(); }
 
     public void setFieldSize(double width, double height) {
         this.fieldWidth = width;

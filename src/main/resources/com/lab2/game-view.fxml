@@ -6,7 +6,7 @@
 <?import javafx.scene.text.*?>
 <?import javafx.geometry.Insets?>
 
-<BorderPane prefHeight="450" prefWidth="650" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.lab2.GameController">
+<BorderPane prefHeight="450" prefWidth="650" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.lab2.GameController">
 
     <!-- Левая часть - игровое поле -->
     <left>
@@ -16,8 +16,7 @@
 
             <!-- Шарик с обработчиками событий -->
             <Circle fx:id="ball" radius="30" fill="red"
-                    onMouseClicked="#handleMouseClick"
-                    onMouseClicked="#handleMouseDoubleClick"/>
+                    onMouseClicked="#handleMouseClick"/>
         </Pane>
     </left>
 
@@ -49,17 +48,21 @@
             <VBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 10;">
                 <Label text="🎮 Управление:" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
                 <Label text="• Клик по шарику - +1 очко" style="-fx-font-size: 12px;"/>
-                <Label text="• Двойной клик - пауза" style="-fx-font-size: 12px;"/>
+                <Label text="• Двойной клик по шарику - пауза" style="-fx-font-size: 12px;"/>
                 <Label text="• Мышь приближается - шарик убегает" style="-fx-font-size: 12px;"/>
             </VBox>
 
-            <!-- Кнопка сброса (дополнительно) -->
+            <!-- Кнопка сброса -->
             <Button text="Новая игра" prefWidth="120" onAction="#handleNewGame"
                     style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold;"/>
+
+            <!-- Дополнительная информация о скорости (для индивидуального задания) -->
+            <Label fx:id="speedLabel" text="Скорость: 3.0" textFill="#555555"
+                   style="-fx-font-size: 12px;" visible="false" managed="false"/>
         </VBox>
     </right>
 
-    <!-- Нижняя панель (дополнительная информация) -->
+    <!-- Нижняя панель -->
     <bottom>
         <Label text="Лабораторная работа 2: Обработка событий"
                style="-fx-font-size: 11px; -fx-text-fill: gray;"

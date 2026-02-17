@@ -13,6 +13,8 @@ public class GameController {
     @FXML private Pane gamePane;
     @FXML private Circle ball;
     @FXML private Label scoreLabel;
+    @FXML private Label statusLabel;
+    @FXML private Label speedLabel;
 
     private GameModel model;
     private AnimationTimer timer;
@@ -28,6 +30,24 @@ public class GameController {
         // Привязка счета
         scoreLabel.textProperty().bind(
                 javafx.beans.binding.Bindings.concat("Счет: ", model.scoreProperty())
+        );
+
+        // Привязка статуса игры
+        statusLabel.textProperty().bind(
+                javafx.beans.binding.Bindings.when(model.gameActiveProperty())
+                        .then("Игра активна")
+                        .otherwise("ПАУЗА")
+        );
+
+        statusLabel.textFillProperty().bind(
+                javafx.beans.binding.Bindings.when(model.gameActiveProperty())
+                        .then(Color.GREEN)
+                        .otherwise(Color.RED)
+        );
+
+        // Привязка скорости (для индивидуального задания)
+        speedLabel.textProperty().bind(
+                javafx.beans.binding.Bindings.concat("Скорость: ", model.speedProperty())
         );
 
         // Установка размеров поля
@@ -66,6 +86,11 @@ public class GameController {
 
         if (distance <= model.getRadius()) {
             model.incrementScore();
+
+            // Индивидуальное задание: увеличиваем скорость каждые 5 попаданий
+            if (model.getScore() % 5 == 0 && model.getScore() > 0) {
+                model.increaseSpeed();
+            }
         }
     }
 
@@ -76,11 +101,17 @@ public class GameController {
             model.gameActiveProperty().set(!isActive);
 
             // Визуальный индикатор паузы
-            if (!isActive) { // если игра была неактивна, стала активной
+            if (!isActive) {
                 ball.setFill(Color.RED);
-            } else { // если игра была активна, стала на паузе
+            } else {
                 ball.setFill(Color.GRAY);
             }
         }
+    }
+
+    @FXML
+    private void handleNewGame() {
+        model.resetGame(gamePane.getWidth(), gamePane.getHeight());
+        ball.setFill(Color.RED);
     }
 }
