@@ -16,14 +16,10 @@
     <right>
         <VBox spacing="15" alignment="TOP_CENTER" prefWidth="200"
               style="-fx-padding: 20; -fx-background-color: #f0f0f0;">
-
             <Label text="СЧЕТ" style="-fx-font-size: 14px; -fx-font-weight: bold;"/>
             <Label fx:id="scoreLabel" text="0" style="-fx-font-size: 28px; -fx-font-weight: bold;" textFill="blue"/>
-
             <Separator prefWidth="150"/>
-
             <Label fx:id="statusLabel" text="ИГРА АКТИВНА" textFill="green" style="-fx-font-size: 12px;"/>
-
             <Button text="Новая игра" prefWidth="120" onAction="#handleNewGame"/>
         </VBox>
     </right>
