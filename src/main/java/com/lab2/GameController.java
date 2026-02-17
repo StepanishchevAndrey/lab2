@@ -19,6 +19,10 @@ public class GameController {
     private GameModel model;
     private AnimationTimer timer;
 
+    // Для отслеживания времени между кликами
+    private long lastClickTime = 0;
+    private static final long DOUBLE_CLICK_TIME = 300; // миллисекунды
+
     @FXML
     public void initialize() {
         model = new GameModel();
@@ -33,6 +37,12 @@ public class GameController {
                 javafx.beans.binding.Bindings.when(model.gameActiveProperty())
                         .then("ИГРА АКТИВНА")
                         .otherwise("ПАУЗА")
+        );
+
+        statusLabel.textFillProperty().bind(
+                javafx.beans.binding.Bindings.when(model.gameActiveProperty())
+                        .then(Color.GREEN)
+                        .otherwise(Color.RED)
         );
 
         // Размеры поля
@@ -63,20 +73,25 @@ public class GameController {
 
     @FXML
     private void handleMouseClick(MouseEvent event) {
-        if (event.getClickCount() == 2) {
+        long currentTime = System.currentTimeMillis();
+
+        // Проверка на двойной клик
+        if (currentTime - lastClickTime < DOUBLE_CLICK_TIME) {
             // Двойной клик - пауза
             boolean isActive = model.gameActiveProperty().get();
             model.gameActiveProperty().set(!isActive);
             ball.setFill(isActive ? Color.GRAY : Color.RED);
+            lastClickTime = 0; // сбрасываем, чтобы не сработал тройной клик
         } else {
             // Одиночный клик - проверка попадания
             double dx = event.getX() - model.ballXProperty().get();
             double dy = event.getY() - model.ballYProperty().get();
             double distance = Math.sqrt(dx * dx + dy * dy);
 
-            if (distance <= model.getRadius()) {
+            if (distance <= model.getRadius() && model.gameActiveProperty().get()) {
                 model.incrementScore();
             }
+            lastClickTime = currentTime;
         }
     }
 

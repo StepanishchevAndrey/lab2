@@ -8,8 +8,9 @@ public class GameModel {
     private final IntegerProperty score = new SimpleIntegerProperty(0);
     private final BooleanProperty gameActive = new SimpleBooleanProperty(true);
 
-    private double dx = 3;
-    private double dy = 3;
+    // УМЕНЬШЕННАЯ СКОРОСТЬ: было 3, стало 1.5
+    private double dx = 1.5;
+    private double dy = 1.5;
     private final double radius = 30;
     private double fieldWidth = 400;
     private double fieldHeight = 400;
@@ -51,8 +52,9 @@ public class GameModel {
             double length = Math.hypot(avoidX, avoidY);
 
             if (length > 0) {
-                dx = avoidX / length * 5;
-                dy = avoidY / length * 5;
+                // УМЕНЬШЕННАЯ СКОРОСТЬ УБЕГАНИЯ: было 5, стало 2.5
+                dx = avoidX / length * 2.5;
+                dy = avoidY / length * 2.5;
             }
         }
     }
@@ -63,8 +65,9 @@ public class GameModel {
         ballY.set(fieldHeight / 2);
         score.set(0);
         gameActive.set(true);
-        dx = 3;
-        dy = 3;
+        // УМЕНЬШЕННАЯ СКОРОСТЬ СБРОСА
+        dx = 1.5;
+        dy = 1.5;
     }
 
     // Properties
