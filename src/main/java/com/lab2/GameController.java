@@ -1,9 +1,12 @@
 package com.lab2;
 
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import java.util.Random;
 
 public class GameController {
@@ -14,15 +17,24 @@ public class GameController {
     @FXML
     private Circle ball;
 
+    @FXML
+    private Label scoreLabel;
+
+    private IntegerProperty score = new SimpleIntegerProperty(0);
     private Random random = new Random();
 
     @FXML
     public void initialize() {
-        // Ждем, пока панель отрисуется, потом ставим шарик в центр левой панели
+        // Привязываем label к свойству score
+        scoreLabel.textProperty().bind(
+                javafx.beans.binding.Bindings.concat("Счет: ", score)
+        );
+
+        // Устанавливаем начальную позицию шарика
         ball.setCenterX(gamePane.getWidth() / 2);
         ball.setCenterY(gamePane.getHeight() / 2);
 
-        // Добавляем слушатели на случай изменения размера окна
+        // Слушатели изменения размера
         gamePane.widthProperty().addListener((obs, oldVal, newVal) -> {
             if (ball.getCenterX() > newVal.doubleValue() - ball.getRadius()) {
                 ball.setCenterX(newVal.doubleValue() - ball.getRadius());
@@ -44,7 +56,8 @@ public class GameController {
         double distance = Math.sqrt(dx * dx + dy * dy);
 
         if (distance <= ball.getRadius()) {
-            // При попадании перемещаем шарик в случайное место
+            // Увеличиваем счет - UI обновится автоматически
+            score.set(score.get() + 1);
             moveBallToRandomPosition();
         }
     }
