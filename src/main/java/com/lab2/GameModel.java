@@ -1,32 +1,45 @@
 package com.lab2;
 
 import javafx.beans.property.*;
+import javafx.scene.paint.Color;
 
 public class GameModel {
-    private final DoubleProperty ballX = new SimpleDoubleProperty();
-    private final DoubleProperty ballY = new SimpleDoubleProperty();
+    // Свойства для привязки
+    private final DoubleProperty ballX = new SimpleDoubleProperty(200);
+    private final DoubleProperty ballY = new SimpleDoubleProperty(200);
     private final IntegerProperty score = new SimpleIntegerProperty(0);
     private final BooleanProperty gameActive = new SimpleBooleanProperty(true);
+    private final ObjectProperty<Color> ballColor = new SimpleObjectProperty<>(Color.RED);
 
-    // НЕБОЛЬШАЯ СКОРОСТЬ
-    private double dx = 1.2;
-    private double dy = 1.2;
+    // Скорость и направление
+    private double dx = 1.5;
+    private double dy = 1.5;
     private final double radius = 30;
     private double fieldWidth = 400;
     private double fieldHeight = 400;
 
-    public GameModel() {
-        ballX.set(fieldWidth / 2);
-        ballY.set(fieldHeight / 2);
-    }
+    // Геттеры для свойств
+    public DoubleProperty ballXProperty() { return ballX; }
+    public DoubleProperty ballYProperty() { return ballY; }
+    public IntegerProperty scoreProperty() { return score; }
+    public BooleanProperty gameActiveProperty() { return gameActive; }
+    public ObjectProperty<Color> ballColorProperty() { return ballColor; }
 
-    public void updateBallPosition() {
+    public double getRadius() { return radius; }
+    public double getDx() { return dx; }
+    public double getDy() { return dy; }
+
+    public void setDx(double dx) { this.dx = dx; }
+    public void setDy(double dy) { this.dy = dy; }
+
+    // Обновление позиции
+    public void updatePosition() {
         if (!gameActive.get()) return;
 
         double newX = ballX.get() + dx;
         double newY = ballY.get() + dy;
 
-        // Отражение от границ
+        // Отскок от стен
         if (newX < radius || newX > fieldWidth - radius) {
             dx *= -1;
             newX = ballX.get() + dx;
@@ -40,46 +53,51 @@ public class GameModel {
         ballY.set(newY);
     }
 
+    // Убегание от мыши
     public void avoidMouse(double mouseX, double mouseY) {
         if (!gameActive.get()) return;
 
-        double ballCenterX = ballX.get();
-        double ballCenterY = ballY.get();
-        double distance = Math.hypot(mouseX - ballCenterX, mouseY - ballCenterY);
+        double distance = Math.hypot(mouseX - ballX.get(), mouseY - ballY.get());
 
-        // Если мышь ближе 100 пикселей - убегаем
         if (distance < 100) {
-            // Вектор от мыши к шарику
-            double avoidX = ballCenterX - mouseX;
-            double avoidY = ballCenterY - mouseY;
-            double length = Math.hypot(avoidX, avoidY);
-
-            if (length > 0) {
-                // Двигаемся в противоположную сторону от мыши с небольшой скоростью
-                dx = avoidX / length * 1.8;
-                dy = avoidY / length * 1.8;
-            }
+            double angle = Math.atan2(ballY.get() - mouseY, ballX.get() - mouseX);
+            dx = Math.cos(angle) * 2;
+            dy = Math.sin(angle) * 2;
         }
     }
 
-    public void resetGame(double width, double height) {
+    // Попадание по шарику
+    public void hit() {
+        if (!gameActive.get()) return;
+        score.set(score.get() + 1);
+        setRandomColor();
+    }
+
+    // Случайный цвет
+    private void setRandomColor() {
+        int r = (int)(Math.random() * 256);
+        int g = (int)(Math.random() * 256);
+        int b = (int)(Math.random() * 256);
+        ballColor.set(Color.rgb(r, g, b));
+    }
+
+    // Переключение паузы
+    public void togglePause() {
+        gameActive.set(!gameActive.get());
+    }
+
+    // Сброс игры
+    public void reset(double width, double height) {
         setFieldSize(width, height);
         ballX.set(fieldWidth / 2);
         ballY.set(fieldHeight / 2);
         score.set(0);
         gameActive.set(true);
-        // Возвращаем обычную небольшую скорость
-        dx = 1.2;
-        dy = 1.2;
+        ballColor.set(Color.RED);
+        dx = 1.5;
+        dy = 1.5;
     }
 
-    // Properties
-    public DoubleProperty ballXProperty() { return ballX; }
-    public DoubleProperty ballYProperty() { return ballY; }
-    public IntegerProperty scoreProperty() { return score; }
-    public BooleanProperty gameActiveProperty() { return gameActive; }
-    public double getRadius() { return radius; }
-    public void incrementScore() { score.set(score.get() + 1); }
     public void setFieldSize(double width, double height) {
         this.fieldWidth = width;
         this.fieldHeight = height;

@@ -6,16 +6,13 @@
 
 <BorderPane prefHeight="450" prefWidth="650" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.lab2.GameController">
 
-    <!-- Левая часть - игровое поле -->
     <left>
         <Pane fx:id="gamePane" prefWidth="400" prefHeight="400"
               style="-fx-background-color: lightgray; -fx-border-color: black;">
-            <!-- Шарик -->
-            <Circle fx:id="ball" radius="30" fill="red" onMouseClicked="#handleMouseClick"/>
+            <Circle fx:id="ball" radius="30" fill="red"/>
         </Pane>
     </left>
 
-    <!-- Правая часть - информация -->
     <right>
         <VBox spacing="15" alignment="TOP_CENTER" prefWidth="200"
               style="-fx-padding: 20; -fx-background-color: #f0f0f0;">
