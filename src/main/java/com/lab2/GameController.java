@@ -19,31 +19,20 @@ public class GameController {
     private GameModel model;
     private AnimationTimer timer;
 
-    // Для отслеживания времени между кликами
+    // Для отслеживания двойного клика
     private long lastClickTime = 0;
-    private static final long DOUBLE_CLICK_TIME = 300; // миллисекунды
+    private static final long DOUBLE_CLICK_TIME = 300;
 
     @FXML
     public void initialize() {
         model = new GameModel();
 
-        // Привязки
+        // Привязка позиции шарика к модели
         ball.centerXProperty().bind(model.ballXProperty());
         ball.centerYProperty().bind(model.ballYProperty());
 
+        // Привязка счета
         scoreLabel.textProperty().bind(model.scoreProperty().asString());
-
-        statusLabel.textProperty().bind(
-                javafx.beans.binding.Bindings.when(model.gameActiveProperty())
-                        .then("ИГРА АКТИВНА")
-                        .otherwise("ПАУЗА")
-        );
-
-        statusLabel.textFillProperty().bind(
-                javafx.beans.binding.Bindings.when(model.gameActiveProperty())
-                        .then(Color.GREEN)
-                        .otherwise(Color.RED)
-        );
 
         // Размеры поля
         model.setFieldSize(gamePane.getWidth(), gamePane.getHeight());
@@ -56,12 +45,12 @@ public class GameController {
             model.setFieldSize(gamePane.getWidth(), newVal.doubleValue());
         });
 
-        // Мышь - убегание
+        // СОБЫТИЕ 1: Движение мыши по полю - шарик убегает
         gamePane.setOnMouseMoved(event -> {
             model.avoidMouse(event.getX(), event.getY());
         });
 
-        // Таймер
+        // Таймер для анимации
         timer = new AnimationTimer() {
             @Override
             public void handle(long now) {
@@ -69,6 +58,19 @@ public class GameController {
             }
         };
         timer.start();
+
+        // Обновление статуса игры
+        updateStatusLabel();
+    }
+
+    private void updateStatusLabel() {
+        if (model.gameActiveProperty().get()) {
+            statusLabel.setText("ИГРА АКТИВНА");
+            statusLabel.setTextFill(Color.GREEN);
+        } else {
+            statusLabel.setText("ПАУЗА");
+            statusLabel.setTextFill(Color.RED);
+        }
     }
 
     @FXML
@@ -77,27 +79,43 @@ public class GameController {
 
         // Проверка на двойной клик
         if (currentTime - lastClickTime < DOUBLE_CLICK_TIME) {
-            // Двойной клик - пауза
+            // СОБЫТИЕ 2: Двойной клик - приостановка/возобновление игры
             boolean isActive = model.gameActiveProperty().get();
             model.gameActiveProperty().set(!isActive);
-            ball.setFill(isActive ? Color.GRAY : Color.RED);
-            lastClickTime = 0; // сбрасываем, чтобы не сработал тройной клик
+            updateStatusLabel();
+            lastClickTime = 0;
         } else {
-            // Одиночный клик - проверка попадания
-            double dx = event.getX() - model.ballXProperty().get();
-            double dy = event.getY() - model.ballYProperty().get();
-            double distance = Math.sqrt(dx * dx + dy * dy);
+            // СОБЫТИЕ 3: Одиночный клик - проверка попадания
+            if (model.gameActiveProperty().get()) {
+                double dx = event.getX() - model.ballXProperty().get();
+                double dy = event.getY() - model.ballYProperty().get();
+                double distance = Math.sqrt(dx * dx + dy * dy);
 
-            if (distance <= model.getRadius() && model.gameActiveProperty().get()) {
-                model.incrementScore();
+                if (distance <= model.getRadius()) {
+                    // Попадание - увеличиваем счет
+                    model.incrementScore();
+
+                    // Меняем цвет шарика на случайный
+                    changeBallColor();
+                }
             }
             lastClickTime = currentTime;
         }
     }
 
+    private void changeBallColor() {
+        // Генерация случайного цвета через Color.rgb()
+        int red = (int)(Math.random() * 256);
+        int green = (int)(Math.random() * 256);
+        int blue = (int)(Math.random() * 256);
+
+        ball.setFill(Color.rgb(red, green, blue));
+    }
+
     @FXML
     private void handleNewGame() {
         model.resetGame(gamePane.getWidth(), gamePane.getHeight());
-        ball.setFill(Color.RED);
+        ball.setFill(Color.RED); // Возвращаем красный цвет
+        updateStatusLabel();
     }
 }

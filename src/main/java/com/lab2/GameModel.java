@@ -8,9 +8,9 @@ public class GameModel {
     private final IntegerProperty score = new SimpleIntegerProperty(0);
     private final BooleanProperty gameActive = new SimpleBooleanProperty(true);
 
-    // УМЕНЬШЕННАЯ СКОРОСТЬ: было 3, стало 1.5
-    private double dx = 1.5;
-    private double dy = 1.5;
+    // НЕБОЛЬШАЯ СКОРОСТЬ
+    private double dx = 1.2;
+    private double dy = 1.2;
     private final double radius = 30;
     private double fieldWidth = 400;
     private double fieldHeight = 400;
@@ -26,6 +26,7 @@ public class GameModel {
         double newX = ballX.get() + dx;
         double newY = ballY.get() + dy;
 
+        // Отражение от границ
         if (newX < radius || newX > fieldWidth - radius) {
             dx *= -1;
             newX = ballX.get() + dx;
@@ -46,15 +47,17 @@ public class GameModel {
         double ballCenterY = ballY.get();
         double distance = Math.hypot(mouseX - ballCenterX, mouseY - ballCenterY);
 
+        // Если мышь ближе 100 пикселей - убегаем
         if (distance < 100) {
+            // Вектор от мыши к шарику
             double avoidX = ballCenterX - mouseX;
             double avoidY = ballCenterY - mouseY;
             double length = Math.hypot(avoidX, avoidY);
 
             if (length > 0) {
-                // УМЕНЬШЕННАЯ СКОРОСТЬ УБЕГАНИЯ: было 5, стало 2.5
-                dx = avoidX / length * 2.5;
-                dy = avoidY / length * 2.5;
+                // Двигаемся в противоположную сторону от мыши с небольшой скоростью
+                dx = avoidX / length * 1.8;
+                dy = avoidY / length * 1.8;
             }
         }
     }
@@ -65,9 +68,9 @@ public class GameModel {
         ballY.set(fieldHeight / 2);
         score.set(0);
         gameActive.set(true);
-        // УМЕНЬШЕННАЯ СКОРОСТЬ СБРОСА
-        dx = 1.5;
-        dy = 1.5;
+        // Возвращаем обычную небольшую скорость
+        dx = 1.2;
+        dy = 1.2;
     }
 
     // Properties
