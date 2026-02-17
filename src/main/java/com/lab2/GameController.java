@@ -1,74 +1,86 @@
 package com.lab2;
 
+import javafx.animation.AnimationTimer;
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
 import javafx.scene.shape.Circle;
-import javafx.beans.property.IntegerProperty;
-import javafx.beans.property.SimpleIntegerProperty;
-import java.util.Random;
+import javafx.scene.paint.Color;
 
 public class GameController {
 
-    @FXML
-    private Pane gamePane;
+    @FXML private Pane gamePane;
+    @FXML private Circle ball;
+    @FXML private Label scoreLabel;
 
-    @FXML
-    private Circle ball;
-
-    @FXML
-    private Label scoreLabel;
-
-    private IntegerProperty score = new SimpleIntegerProperty(0);
-    private Random random = new Random();
+    private GameModel model;
+    private AnimationTimer timer;
 
     @FXML
     public void initialize() {
-        // Привязываем label к свойству score
+        model = new GameModel();
+
+        // Привязка позиции шарика к модели
+        ball.centerXProperty().bind(model.ballXProperty());
+        ball.centerYProperty().bind(model.ballYProperty());
+
+        // Привязка счета
         scoreLabel.textProperty().bind(
-                javafx.beans.binding.Bindings.concat("Счет: ", score)
+                javafx.beans.binding.Bindings.concat("Счет: ", model.scoreProperty())
         );
 
-        // Устанавливаем начальную позицию шарика
-        ball.setCenterX(gamePane.getWidth() / 2);
-        ball.setCenterY(gamePane.getHeight() / 2);
+        // Установка размеров поля
+        model.setFieldSize(gamePane.getWidth(), gamePane.getHeight());
 
         // Слушатели изменения размера
         gamePane.widthProperty().addListener((obs, oldVal, newVal) -> {
-            if (ball.getCenterX() > newVal.doubleValue() - ball.getRadius()) {
-                ball.setCenterX(newVal.doubleValue() - ball.getRadius());
-            }
+            model.setFieldSize(newVal.doubleValue(), gamePane.getHeight());
         });
 
         gamePane.heightProperty().addListener((obs, oldVal, newVal) -> {
-            if (ball.getCenterY() > newVal.doubleValue() - ball.getRadius()) {
-                ball.setCenterY(newVal.doubleValue() - ball.getRadius());
-            }
+            model.setFieldSize(gamePane.getWidth(), newVal.doubleValue());
         });
+
+        // Обработка движения мыши (для убегания)
+        gamePane.setOnMouseMoved(event -> {
+            model.avoidMouse(event.getX(), event.getY());
+        });
+
+        // Запуск анимации
+        timer = new AnimationTimer() {
+            @Override
+            public void handle(long now) {
+                model.updateBallPosition();
+            }
+        };
+        timer.start();
     }
 
     @FXML
     private void handleMouseClick(MouseEvent event) {
         // Проверка попадания
-        double dx = event.getX() - ball.getCenterX();
-        double dy = event.getY() - ball.getCenterY();
+        double dx = event.getX() - model.ballXProperty().get();
+        double dy = event.getY() - model.ballYProperty().get();
         double distance = Math.sqrt(dx * dx + dy * dy);
 
-        if (distance <= ball.getRadius()) {
-            // Увеличиваем счет - UI обновится автоматически
-            score.set(score.get() + 1);
-            moveBallToRandomPosition();
+        if (distance <= model.getRadius()) {
+            model.incrementScore();
         }
     }
 
-    private void moveBallToRandomPosition() {
-        double newX = ball.getRadius() +
-                random.nextDouble() * (gamePane.getWidth() - 2 * ball.getRadius());
-        double newY = ball.getRadius() +
-                random.nextDouble() * (gamePane.getHeight() - 2 * ball.getRadius());
+    @FXML
+    private void handleMouseDoubleClick(MouseEvent event) {
+        if (event.getClickCount() == 2) {
+            boolean isActive = model.gameActiveProperty().get();
+            model.gameActiveProperty().set(!isActive);
 
-        ball.setCenterX(newX);
-        ball.setCenterY(newY);
+            // Визуальный индикатор паузы
+            if (!isActive) { // если игра была неактивна, стала активной
+                ball.setFill(Color.RED);
+            } else { // если игра была активна, стала на паузе
+                ball.setFill(Color.GRAY);
+            }
+        }
     }
 }
