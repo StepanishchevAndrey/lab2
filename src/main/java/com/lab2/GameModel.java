@@ -56,7 +56,7 @@ public class GameModel {
         double newX = ballX.get() + dx;
         double newY = ballY.get() + dy;
 
-        // Отскок от стен (используем визуальный радиус)
+        // отскок от стен
         if (newX < radius || newX > fieldWidth - radius) {
             dx = -dx;
             newX = ballX.get() + dx;
