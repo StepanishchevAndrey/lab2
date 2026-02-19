@@ -11,7 +11,7 @@ public class GameApplication extends Application {
     public void start(Stage stage) throws Exception {
         FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/com/lab2/game-view.fxml"));
         Scene scene = new Scene(fxmlLoader.load());
-        stage.setTitle("Catch the Ball!");
+        stage.setTitle("Поймай шарик - Лаб2 - Степанищев");
         stage.setScene(scene);
         stage.show();
     }
